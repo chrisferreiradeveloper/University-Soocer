@@ -2,9 +2,11 @@
 
 **Slogan:** Do mundo para o jogo. Do jogo para a glória.
 
-## Integrantes
+![Página inicial](docs/evidencias/00-inicio.png)
 
-- Seu Nome Aqui
+## Autor
+
+- Christian Ferreira ([@chrisferreiradeveloper](https://github.com/chrisferreiradeveloper))
 
 ## Tema
 
@@ -76,10 +78,20 @@ Acesse http://localhost:8000.
 
 Se o PHP reclamar de `could not find driver`, abra o `php.ini` e remova o `;` da linha `extension=pdo_pgsql` (e `extension=pgsql`), depois reinicie o servidor.
 
-### Usando MySQL (XAMPP)
+### Usando o XAMPP
 
-1. Crie um banco `ugd` no phpMyAdmin e importe `sql/schema_mysql.sql`.
-2. No `.env`:
+O XAMPP pode rodar o sistema com o Supabase ou com o MySQL dele mesmo.
+
+1. Clone o projeto dentro de `htdocs`:
+
+```
+cd C:\xampp\htdocs
+git clone URL_DO_REPOSITORIO my-crazy-university
+```
+
+2. Escolha o banco no `.env`:
+   - **Supabase:** use os mesmos dados da seção anterior. O PHP do XAMPP já traz o `pdo_pgsql`. Se aparecer `could not find driver`, habilite `extension=pdo_pgsql` no `php.ini` do XAMPP e reinicie o Apache.
+   - **MySQL do XAMPP:** importe `sql/schema_mysql.sql` no phpMyAdmin (o script já cria o banco `ugd`) e use:
 
 ```
 DB_DRIVER=mysql
@@ -90,8 +102,8 @@ DB_USER=root
 DB_PASS=
 ```
 
-3. Copie a pasta do projeto para `htdocs` e acesse `http://localhost/my-crazy-university`.
+3. Ligue o Apache (e o MySQL, se for usar o banco local) e acesse `http://localhost/my-crazy-university`.
 
 ## Documentação
 
-Veja [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md).
+Veja [docs/DOCUMENTACAO.md](docs/DOCUMENTACAO.md). Os prints dos testes estão em [docs/evidencias/](docs/evidencias/).
