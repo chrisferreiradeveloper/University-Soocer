@@ -12,6 +12,8 @@
 
 Universidade fictícia que recruta jogadores de diversos países e os forma em cursos esportivos (Futebol de Campo, Futsal, E-Sports, Basquete e Vôlei).
 
+A identidade visual usa azul, vermelho e branco, as cores do Paraná Clube, com um escudo próprio da universidade (`assets/img/escudo-ugd.svg`).
+
 ## Descrição do sistema
 
 Aplicação web com abas (Início, Instituição, Jogadores e Modalidades) e dois CRUDs completos:
