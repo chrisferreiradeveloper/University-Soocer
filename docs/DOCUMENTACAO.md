@@ -127,7 +127,7 @@ erDiagram
 
 | Campo | Tipo | Descrição |
 |---|---|---|
-| id | SERIAL, PK | Identificador |
+| id | SERIAL, PK (no MySQL: INT AUTO_INCREMENT) | Identificador |
 | nome | VARCHAR(60), UNIQUE, NOT NULL | Nome do país |
 | sigla | CHAR(2), UNIQUE, NOT NULL | Código do país |
 | continente | VARCHAR(30), NOT NULL | Continente |
@@ -176,53 +176,72 @@ Criar tabela de `usuarios` com login, tabela de `treinadores`, tabela `matricula
 - Envolvidos: `includes/funcoes.php` (`validarJogador`), tabela `jogadores` (CHECK).
 - Aplicação: `filter_var` com `min_range` e `max_range`, e CHECK no banco.
 - Verificação: cadastrar um jogador com idade 15 ou 41 e observar a mensagem de erro.
+- Evidência: teste 6 (`evidencias/teste6.png`, idade 99).
 
 **RN2 — E-mail único por jogador**
 - Justificativa: o e-mail identifica o recruta e impede cadastro duplicado.
 - Envolvidos: `validarJogador`, `jogadores.email` (UNIQUE).
 - Aplicação: `SELECT COUNT(*)` antes de gravar (ignorando o próprio ID na edição) e UNIQUE no banco.
-- Verificação: cadastrar dois jogadores com o mesmo e-mail.
+- Verificação: cadastrar um jogador com o e-mail de outro. A comparação ignora maiúsculas (`LUCAS.ALMEIDA@ugd.edu` também é recusado).
+- Evidência: `evidencias/rn2-email-duplicado.png`.
 
 **RN3 — Jogador em teste tem nível máximo 70**
 - Justificativa: apenas jogadores efetivados (ativos) podem ter nível de elite.
 - Envolvidos: `validarJogador`, constraint `ck_teste_nivel`.
 - Aplicação: se `status = em_teste` e `nivel > 70`, o cadastro/edição é recusado.
 - Verificação: cadastrar jogador em teste com nível 85. Depois mudar o status para ativo e salvar.
+- Evidência: `evidencias/rn3-teste-nivel.png` (recusado) e teste 3 (em teste → ativo com nível 85, aceito).
 
 **RN4 — Modalidade respeita o limite de vagas**
 - Justificativa: treino de qualidade exige turmas limitadas.
 - Envolvidos: `validarJogador`, `validarModalidade`, tabelas `modalidades.vagas` e `jogadores`.
 - Aplicação: conta jogadores não desligados da modalidade e recusa quando atinge `vagas`. Não é possível reduzir as vagas abaixo do número de ocupadas.
-- Verificação: reduzir as vagas de uma modalidade para 1 e tentar cadastrar um novo jogador nela. Jogadores desligados não ocupam vaga.
+- Verificação: editar "Futebol de Campo" (5 vagas ocupadas) e tentar salvar 3 vagas, que é recusado. Depois criar uma modalidade com 1 vaga, recrutar um jogador nela e tentar recrutar um segundo, que é recusado. Jogadores desligados não ocupam vaga.
+- Evidência: `evidencias/rn4-reduzir-vagas.png` e `evidencias/rn4-sem-vagas.png`.
 
 **RN5 — Modalidade com jogadores não pode ser excluída**
 - Justificativa: evita jogadores sem curso.
 - Envolvidos: `modalidades/excluir.php`, FK `ON DELETE RESTRICT`.
 - Aplicação: o PHP conta os jogadores vinculados e bloqueia. A FK garante a mesma regra no banco.
 - Verificação: tentar excluir "Futebol de Campo" e depois criar uma modalidade nova sem jogadores e excluí-la.
+- Evidência: `evidencias/rn5-modalidade-com-jogadores.png` e `evidencias/rn5-modalidade-sem-jogadores-confirmacao.png`.
 
 ## 4. Testes e auditoria
 
-> Execute cada teste no sistema, preencha o "resultado obtido" e salve o print em `docs/evidencias/` com o nome indicado.
+**Ambiente.** XAMPP (Apache + PHP 8.2 com `pdo_pgsql`) conectado ao banco do Supabase. Os testes foram executados no navegador (Chromium), e cada passo conferiu a mensagem esperada na tela antes do print. Os registros criados pelos testes foram excluídos no final, e o banco voltou a ter 20 jogadores, 5 modalidades e 16 países.
 
 | # | Teste | Resultado esperado | Resultado obtido | Evidência |
 |---|---|---|---|---|
-| 1 | **Cadastro 1**: jogador válido (nome, e-mail novo, idade 22, nível 60, em teste, Brasil, Futsal) | Registro gravado e mensagem "Jogador recrutado com sucesso!" | _preencher_ | `evidencias/teste1.png` |
-| 2 | **Cadastro 2**: modalidade válida ("Rugby", 10 vagas) | Modalidade aparece na listagem | _preencher_ | `evidencias/teste2.png` |
-| 3 | **Edição**: alterar o status de um jogador em teste para ativo e nível para 85 | Formulário vem preenchido, UPDATE executado e novo valor na listagem | _preencher_ | `evidencias/teste3.png` |
-| 4 | **Exclusão**: excluir o jogador criado no teste 1 | Tela de confirmação e, após confirmar, registro some da listagem | _preencher_ | `evidencias/teste4.png` |
-| 5 | **Pesquisa/paginação**: buscar "an" e ir para a página 2 com filtro de status ativo | Resultados contêm "an" e a busca/filtro continuam na página 2 | _preencher_ | `evidencias/teste5.png` |
-| 6 | **Dados inválidos**: nome "Al", e-mail "abc", idade 99, nível 0 | Nada é gravado e todas as mensagens de erro aparecem | _preencher_ | `evidencias/teste6.png` |
+| 1 | **Cadastro 1**: jogador válido (Bruno Teixeira, bruno.teixeira@ugd.edu, 22 anos, nível 60, em teste, Brasil, Futsal) | Registro gravado e mensagem "Jogador recrutado com sucesso!" | ✅ Mensagem exibida e jogador encontrado na busca "bruno" | `evidencias/teste1-form.png`, `evidencias/teste1.png` |
+| 2 | **Cadastro 2**: modalidade válida ("Rugby", 10 vagas) | Modalidade aparece na listagem | ✅ "Modalidade cadastrada com sucesso!" e Rugby na lista com 0 / 10 vagas | `evidencias/teste2-form.png`, `evidencias/teste2.png` |
+| 3 | **Edição**: Bruno de "em teste" nível 60 para "ativo" nível 85 | Formulário vem preenchido, UPDATE executado e novo valor na listagem | ✅ "Jogador atualizado com sucesso!", status Ativo e nível 85 | `evidencias/teste3-form.png`, `evidencias/teste3.png` |
+| 4 | **Exclusão**: excluir o jogador do teste 1 | Tela de confirmação e, após confirmar, registro some da listagem | ✅ Confirmação exibida, "Jogador excluído com sucesso." e busca "bruno" vazia | `evidencias/teste4-confirmacao.png`, `evidencias/teste4.png` |
+| 5 | **Pesquisa e paginação**: buscar "an"; depois filtrar status ativo, ordenar por maior nível e ir para a página 2 | 3 jogadores com "an" no nome ou e-mail; 13 ativos em 2 páginas, com filtro e ordem mantidos na página 2 | ✅ "3 jogador(es) encontrado(s)"; "13 jogador(es) · página 2 de 2" com os 5 de menor nível | `evidencias/teste5-busca.png`, `evidencias/teste5.png` |
+| 6 | **Dados inválidos**: nome "Al", e-mail "abc", idade 99, nível 0, sem país e sem modalidade | Nada é gravado e todas as mensagens de erro aparecem | ✅ Seis mensagens no topo do formulário e nenhum INSERT | `evidencias/teste6.png` |
+
+| Teste 1 | Teste 3 | Teste 5 | Teste 6 |
+|---|---|---|---|
+| ![T1](evidencias/teste1.png) | ![T3](evidencias/teste3.png) | ![T5](evidencias/teste5.png) | ![T6](evidencias/teste6.png) |
 
 ### Desafio: possível falha do sistema
 
 **Falha:** não há proteção contra CSRF nem autenticação. Qualquer pessoa com acesso ao site pode editar ou excluir registros, e um site externo poderia induzir um usuário a enviar um POST para `excluir.php`.
 **Consequência:** perda ou adulteração de dados.
+**Prova.** Os comandos abaixo foram executados de fora do sistema, sem abrir nenhuma página e sem login nem token:
+
+```
+$ curl --data "nome=Teste+Externo&email=teste.externo@ugd.edu&idade=20&nivel=50&status=em_teste&pais_id=1&modalidade_id=2" http://localhost/my-crazy-university/jogadores/criar.php
+HTTP 302 -> jogadores/index.php        (jogador criado, id 23)
+
+$ curl --data "id=23" http://localhost/my-crazy-university/jogadores/excluir.php
+HTTP 302 -> jogadores/index.php        (jogador excluído)
+```
+
+Qualquer página na internet pode fazer o navegador de quem está com o sistema aberto enviar esse mesmo POST.
+
 **Solução:** criar login com sessão e papéis (administrador/consulta) e gerar um token CSRF por sessão, inserido como campo oculto nos formulários e conferido no POST. Outra falha possível é a corrida entre duas pessoas cadastrando na última vaga ao mesmo tempo. A solução seria usar transação com `SELECT ... FOR UPDATE` na modalidade.
 
 ## 5. Análise crítica
-
-> Adapte as respostas com a sua experiência. Elas foram escritas com base no código entregue.
 
 **Funcionalidade mais complexa:** a listagem de jogadores, por combinar busca com LIKE, três filtros, ordenação e paginação com `LIMIT/OFFSET`, preservando tudo na URL e montando o SQL dinamicamente sem perder a segurança dos prepared statements.
 
