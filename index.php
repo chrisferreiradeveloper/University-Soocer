@@ -17,11 +17,14 @@ try {
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="hero">
-    <h1>Universidade Global Draft</h1>
-    <p class="slogan">Do mundo para o jogo. Do jogo para a glória.</p>
-    <p class="tema">Tema: a universidade que recruta jogadores de todos os países</p>
-    <a class="botao" href="jogadores/criar.php">Recrutar jogador</a>
-    <a class="botao botao-sec" href="jogadores/index.php">Ver elenco</a>
+    <img class="hero-escudo" src="assets/img/escudo-ugd.svg" alt="Escudo da Universidade Global Draft">
+    <div>
+        <h1>Universidade Global Draft</h1>
+        <p class="slogan">Do mundo para o jogo. Do jogo para a glória.</p>
+        <p class="tema">Tema: a universidade que recruta jogadores de todos os países</p>
+        <a class="botao" href="jogadores/criar.php">Recrutar jogador</a>
+        <a class="botao botao-sec" href="jogadores/index.php">Ver elenco</a>
+    </div>
 </section>
 
 <section class="grade">
